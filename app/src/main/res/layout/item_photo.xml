@@ -35,6 +35,63 @@
         android:textSize="10sp"
         android:textStyle="bold" />
 
+    <!-- círculo de seleção: tocar nele marca/desmarca a foto (área de toque maior que o círculo) -->
+    <FrameLayout
+        android:id="@+id/checkArea"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="top|end">
+
+        <TextView
+            android:id="@+id/check"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="5dp"
+            android:background="@drawable/selecao_vazia"
+            android:gravity="center"
+            android:textColor="#111111"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+</FrameLayout>
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="120dp"
+    android:padding="2dp">
+
+    <ImageView
+        android:id="@+id/img"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#222222"
+        android:scaleType="centerCrop" />
+
+    <TextView
+        android:id="@+id/num"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="4dp"
+        android:background="#99000000"
+        android:paddingHorizontal="4dp"
+        android:textColor="#FFFFFF"
+        android:textSize="10sp" />
+
+    <TextView
+        android:id="@+id/badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="4dp"
+        android:background="@color/amarelo"
+        android:paddingHorizontal="4dp"
+        android:text="EDITADA"
+        android:textColor="#111111"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+
     <TextView
         android:id="@+id/check"
         android:layout_width="26dp"
