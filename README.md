@@ -1,0 +1,55 @@
+# ClickEnvio
+
+App Android para fotógrafos de esporte: **baixa as fotos direto da câmera pelo cabo USB‑OTG, aplica um preset e envia para a Foco Radical** — tudo no celular, sem notebook.
+
+> Este é um app independente; não é um aplicativo oficial da Foco Radical. O envio é feito pelo próprio site da plataforma, na sua conta de fotógrafo.
+
+## Como funciona
+
+1. **Importar** — ligue a câmera no celular com cabo USB‑OTG. O app abre sozinho e copia as fotos JPEG novas (as que já vieram antes são puladas). Funciona com câmeras que falam PTP/MTP: Canon, Nikon, Sony, Fujifilm, Olympus/OM, Panasonic.
+2. **Editar** — escolha um preset e toque em *Aplicar preset*. Sem seleção, aplica em todas; toque nas miniaturas para escolher só algumas. A data/hora EXIF é preservada (a plataforma usa isso para ordenar as fotos).
+3. **Enviar** — *Enviar para Foco Radical* abre o site dentro do app. Faça login uma vez (fica salvo), vá até a tela de upload do evento e toque no botão de escolher arquivos: o app oferece anexar as fotos editadas automaticamente, em lotes de 50 ou todas de uma vez.
+
+## Presets
+
+- Já vem com 6 presets prontos (Esporte Vivo, Corrida Manhã, Trilha/MTB, Sol forte, P&B…).
+- **Editar**: exposição, contraste, realces, sombras, saturação, temperatura, tint, fade e vinheta, com prévia ao vivo. Segure a imagem para ver o antes.
+- **Importar do Lightroom**: botão *Lightroom* no editor lê arquivos `.xmp` ou `.lrtemplate`. A conversão é aproximada (o motor de cor do Lightroom é outro), então confira na prévia e ajuste antes de salvar.
+- Toque longo numa foto abre o editor usando aquela foto como prévia.
+
+## Ajustes
+
+- **Lado maior (px)**: padrão 4000. Use 0 para manter o tamanho original (envio mais lento no 4G).
+- **Qualidade JPEG**: padrão 90.
+- **Cópia na galeria**: salva as editadas em `Pictures/ClickEnvio` (Android 10+), útil se quiser subir por outro caminho.
+- **Importar automaticamente ao plugar a câmera**.
+
+## Como gerar o APK
+
+**Opção A — GitHub (sem instalar nada):** a cada alteração no repositório, a aba *Actions* roda o workflow *Gerar APK*; ao terminar, baixe o arquivo `ClickEnvio-apk` em *Artifacts*, descompacte e instale o `app-debug.apk` no celular (permita "instalar apps desconhecidos").
+
+**Opção B — Android Studio:** *File › Open* nesta pasta (se pedir, deixe o Android Studio usar o Gradle dele), aguarde a sincronização e clique em *Run* com o celular ligado por USB (depuração USB ativada).
+
+Requisitos: Android 8.0 ou mais novo, com suporte a USB Host/OTG (quase todos os celulares atuais).
+
+## Problemas comuns
+
+| Sintoma | O que fazer |
+|---|---|
+| "Nenhuma câmera encontrada" | Ligue a câmera **depois** de plugar o cabo. No menu da câmera, deixe a conexão USB em PTP/MTP (não "Mass Storage" nem "PC Remote"). Teste outro adaptador OTG. |
+| "A câmera não respondeu" | O Android às vezes abre a câmera no app *Arquivos*. Feche esse app, desplugue e plugue de novo, e escolha ClickEnvio quando o Android perguntar qual app abrir. |
+| Só fotos RAW na câmera | O app importa JPEG. Configure a câmera para RAW+JPEG ou só JPEG. |
+| Tela da Foco Radical cortada | Use o botão **Modo PC** no topo da tela de envio. |
+| O site não abre a escolha de arquivos | Alguns uploaders só funcionam no modo PC; ative e tente de novo. |
+
+## Estrutura do código
+
+```
+app/src/main/java/com/clickenvio/app/
+  MainActivity.kt          tela principal: câmera, grade de fotos, aplicar preset
+  CameraImporter.kt        leitura da câmera via USB (android.mtp.MtpDevice)
+  PhotoStore.kt            pastas, ajustes e processamento das imagens + EXIF
+  Preset.kt                modelo de preset, renderização e importação do Lightroom
+  PresetEditorActivity.kt  editor de preset com prévia
+  UploadActivity.kt        site da Foco Radical em WebView + anexar fotos
+```
