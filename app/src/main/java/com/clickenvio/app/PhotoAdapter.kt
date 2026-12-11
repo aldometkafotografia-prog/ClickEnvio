@@ -32,6 +32,7 @@ class PhotoAdapter(
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val img: ImageView = v.findViewById(R.id.img)
+        val num: TextView = v.findViewById(R.id.num)
         val badge: TextView = v.findViewById(R.id.badge)
         val check: TextView = v.findViewById(R.id.check)
         var job: Job? = null
@@ -46,6 +47,24 @@ class PhotoAdapter(
 
     fun all(): List<PhotoItem> = items
     fun selectedItems(): List<PhotoItem> = items.filter { it.original.path in selected }
+
+    fun selectedCount() = selected.size
+
+    /** Seleciona as fotos das posições [from] (inclusive) até [to] (exclusive). */
+    fun selectRange(from: Int, to: Int) {
+        val a = from.coerceIn(0, items.size)
+        val b = to.coerceIn(a, items.size)
+        setSelection(items.subList(a, b))
+    }
+
+    fun setSelection(list: List<PhotoItem>) {
+        selected.clear()
+        selected.addAll(list.map { it.original.path })
+        notifyDataSetChanged()
+        onSelectionChanged(selected.size)
+    }
+
+    fun clearSelection() = setSelection(emptyList())
 
     fun toggleAll() {
         if (selected.size == items.size) selected.clear()
@@ -71,6 +90,7 @@ class PhotoAdapter(
         val file = item.edited ?: item.original
         val key = file.path + "@" + file.lastModified()
 
+        holder.num.text = (position + 1).toString()
         holder.badge.visibility = if (item.edited != null) View.VISIBLE else View.GONE
         val isSel = item.original.path in selected
         holder.check.visibility = if (isSel) View.VISIBLE else View.GONE
