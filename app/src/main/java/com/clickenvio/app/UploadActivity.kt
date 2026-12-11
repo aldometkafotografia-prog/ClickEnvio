@@ -33,6 +33,19 @@ class UploadActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_FILES = "files"
         const val HOME = "https://www.focoradical.com.br/"
+
+        /** Largura usada no Modo PC; a página é reduzida para caber inteira na tela. */
+        private const val DESKTOP_WIDTH = 1280
+
+        /** Faz a página caber na largura da tela (sem botões cortados nas laterais). */
+        private fun fitJs(width: String) = """
+            (function() {
+              var w = $width;
+              var m = document.querySelector('meta[name=viewport]');
+              if (!m) { m = document.createElement('meta'); m.name = 'viewport'; (document.head || document.documentElement).appendChild(m); }
+              m.setAttribute('content', 'width=' + w + ', initial-scale=' + (screen.width / w) + ', minimum-scale=0.1, maximum-scale=5, user-scalable=yes');
+            })();
+        """.trimIndent()
     }
 
     private lateinit var web: WebView
@@ -45,6 +58,7 @@ class UploadActivity : AppCompatActivity() {
     private var mobileUa: String = ""
     private var desktopMode = false
     private var batch = 50
+    private lateinit var store: PhotoStore
 
     private val systemPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val data = res.data
@@ -66,7 +80,9 @@ class UploadActivity : AppCompatActivity() {
         setContentView(R.layout.activity_upload)
         title = "Foco Radical"
 
-        batch = PhotoStore(this).batchSize
+        store = PhotoStore(this)
+        batch = store.batchSize
+        desktopMode = store.desktopSite
         files = intent.getStringArrayListExtra(EXTRA_FILES).orEmpty().map(::File).filter { it.exists() }
 
         web = findViewById(R.id.web)
@@ -85,6 +101,7 @@ class UploadActivity : AppCompatActivity() {
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
         mobileUa = web.settings.userAgentString
+        applyUserAgent()
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(web, true)
@@ -100,6 +117,10 @@ class UploadActivity : AppCompatActivity() {
                 } catch (_: ActivityNotFoundException) {
                 }
                 return true
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                if (desktopMode) view.evaluateJavascript(fitJs(DESKTOP_WIDTH.toString()), null)
             }
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -122,6 +143,7 @@ class UploadActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnHome).setOnClickListener { web.loadUrl(HOME) }
         btnDesktop.setOnClickListener { toggleDesktop() }
+        findViewById<Button>(R.id.btnFit).setOnClickListener { fitToScreen() }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -203,13 +225,27 @@ class UploadActivity : AppCompatActivity() {
         }
     }
 
-    private fun toggleDesktop() {
-        desktopMode = !desktopMode
+    private fun applyUserAgent() {
         web.settings.userAgentString = if (desktopMode) {
             mobileUa.replace(Regex("\\(Linux; Android[^)]*\\)"), "(X11; Linux x86_64)").replace(" Mobile", "")
         } else mobileUa
         btnDesktop.text = if (desktopMode) "Modo celular" else "Modo PC"
+    }
+
+    private fun toggleDesktop() {
+        desktopMode = !desktopMode
+        store.desktopSite = desktopMode
+        applyUserAgent()
         web.reload()
+    }
+
+    /** Reduz a página atual para caber inteira na largura da tela. */
+    private fun fitToScreen() {
+        val width = if (desktopMode) DESKTOP_WIDTH.toString()
+        else "Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0)"
+        web.evaluateJavascript(fitJs(width), null)
+        var steps = 0
+        while (steps < 15 && web.zoomOut()) steps++
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
