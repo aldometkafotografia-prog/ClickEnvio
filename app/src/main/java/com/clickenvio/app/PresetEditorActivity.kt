@@ -8,6 +8,8 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.OpenableColumns
 import android.view.MotionEvent
 import android.widget.Button
@@ -28,6 +30,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileOutputStream
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -69,6 +72,13 @@ class PresetEditorActivity : AppCompatActivity() {
     private var sample: Bitmap? = null
     private var rendered: Bitmap? = null
     private var renderJob: Job? = null
+    private var sampleFile: File? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var holding = false
+    private val showOriginal = Runnable {
+        holding = true
+        sample?.let { preview.setImageBitmap(it) }
+    }
 
     private val pickLightroom = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importLightroom(uri)
@@ -94,14 +104,27 @@ class PresetEditorActivity : AppCompatActivity() {
         edtName.setText(current.name)
         buildSliders()
 
-        // Segurar a imagem mostra o original (antes/depois)
+        // Toque rápido: tela cheia · segurar: mostra o original (antes/depois)
         preview.setOnTouchListener { _, e ->
             when (e.action) {
-                MotionEvent.ACTION_DOWN -> sample?.let { preview.setImageBitmap(it) }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> rendered?.let { preview.setImageBitmap(it) }
+                MotionEvent.ACTION_DOWN -> {
+                    holding = false
+                    handler.postDelayed(showOriginal, 250)
+                }
+                MotionEvent.ACTION_UP -> {
+                    handler.removeCallbacks(showOriginal)
+                    if (holding) rendered?.let { preview.setImageBitmap(it) } else openFullscreen()
+                    holding = false
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(showOriginal)
+                    if (holding) rendered?.let { preview.setImageBitmap(it) }
+                    holding = false
+                }
             }
             true
         }
+        findViewById<Button>(R.id.btnFullscreen).setOnClickListener { openFullscreen() }
 
         findViewById<Button>(R.id.btnSave).setOnClickListener { save() }
         findViewById<Button>(R.id.btnDelete).setOnClickListener { delete() }
@@ -113,6 +136,7 @@ class PresetEditorActivity : AppCompatActivity() {
         lifecycleScope.launch {
             sample = withContext(Dispatchers.IO) {
                 val file = samplePath?.let { File(it) } ?: PhotoStore(this@PresetEditorActivity).originals().lastOrNull()
+                sampleFile = file?.takeIf { it.exists() }
                 file?.let { ImageUtils.decodeOriented(it, 1200) } ?: syntheticSample()
             }
             schedulePreview(0)
@@ -168,6 +192,44 @@ class PresetEditorActivity : AppCompatActivity() {
             val bmp = withContext(Dispatchers.Default) { PresetRenderer.render(s, p) }
             rendered = bmp
             preview.setImageBitmap(bmp)
+        }
+    }
+
+    /**
+     * Renderiza a foto de exemplo em alta resolução com o preset atual e abre em tela cheia,
+     * com o botão "Ver original" para comparar.
+     */
+    private fun openFullscreen() {
+        val s = sample ?: return
+        val preset = current
+        val file = sampleFile
+        Toast.makeText(this, "Preparando tela cheia…", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.Default) {
+                try {
+                    val base = file?.let { ImageUtils.decodeOriented(it, 2400) } ?: s
+                    val out = PresetRenderer.render(base, preset)
+                    val editedFile = File(cacheDir, "tela_cheia_editada.jpg")
+                    FileOutputStream(editedFile).use { out.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+                    out.recycle()
+                    val originalPath = if (file != null) {
+                        if (base !== s) base.recycle()
+                        file.path
+                    } else {
+                        val f = File(cacheDir, "tela_cheia_original.jpg")
+                        FileOutputStream(f).use { s.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+                        f.path
+                    }
+                    editedFile.path to originalPath
+                } catch (e: Throwable) {
+                    null
+                }
+            }
+            if (result == null) {
+                Toast.makeText(this@PresetEditorActivity, "Não consegui abrir em tela cheia", Toast.LENGTH_SHORT).show()
+            } else {
+                FullscreenActivity.open(this@PresetEditorActivity, listOf(result.first), listOf(result.second), 0)
+            }
         }
     }
 
