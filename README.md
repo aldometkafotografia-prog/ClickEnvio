@@ -46,7 +46,7 @@ Requisitos: Android 8.0 ou mais novo, com suporte a USB Host/OTG (quase todos os
 | "Nenhuma câmera encontrada" | Ligue a câmera **depois** de plugar o cabo. No menu da câmera, deixe a conexão USB em PTP/MTP (não "Mass Storage" nem "PC Remote"). Teste outro adaptador OTG. |
 | "A câmera não respondeu" | O Android às vezes abre a câmera no app *Arquivos*. Feche esse app, desplugue e plugue de novo, e escolha ClickEnvio quando o Android perguntar qual app abrir. |
 | Só fotos RAW na câmera | O app importa JPEG. Configure a câmera para RAW+JPEG ou só JPEG. |
-| Tela da Foco Radical cortada | Use o botão **Modo PC** no topo da tela de envio. |
+| Tela da Foco Radical cortada | Toque em **Modo PC**: o site abre na versão de computador já reduzida para caber na tela (o app lembra a escolha). Se algo ainda ficar fora, toque em **Ajustar à tela** e use o gesto de pinça para ampliar. |
 | O site não abre a escolha de arquivos | Alguns uploaders só funcionam no modo PC; ative e tente de novo. |
 
 ## Estrutura do código
