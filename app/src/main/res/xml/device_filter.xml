@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Classe USB 6 = Still Image (câmeras PTP/MTP: Canon, Nikon, Sony, Fuji...) -->
+    <usb-device class="6" />
+</resources>
