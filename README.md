@@ -10,12 +10,19 @@ App Android para fotógrafos de esporte: **baixa as fotos direto da câmera pelo
 2. **Editar** — escolha um preset e toque em *Aplicar preset*. Sem seleção, aplica em todas; toque nas miniaturas para escolher só algumas. A data/hora EXIF é preservada (a plataforma usa isso para ordenar as fotos).
 3. **Enviar** — *Enviar para Foco Radical* abre o site dentro do app. Faça login uma vez (fica salvo), vá até a tela de upload do evento e toque no botão de escolher arquivos: o app oferece anexar as fotos editadas automaticamente, em lotes de 50 ou todas de uma vez.
 
+## Lotes e exclusão
+
+- **Selecionar lote**: escolha *Lote 1, 2, 3…* (pelo tamanho de lote definido, padrão 50), *Próximas N sem preset* ou um *intervalo* (ex.: fotos 120 a 180). Cada miniatura mostra seu número.
+- Com a seleção feita, **Aplicar preset**, **Excluir** e **Enviar** agem só nas fotos selecionadas.
+- **Excluir uma foto**: segure a foto e escolha *Excluir esta foto*. **Excluir várias ou todas**: selecione (toque, *Sel. todas* ou *Selecionar lote*) e toque em **Excluir**. Sempre pede confirmação e não apaga nada do cartão da câmera.
+- O tamanho do lote também define os lotes ao anexar fotos na Foco Radical.
+
 ## Presets
 
 - Já vem com 6 presets prontos (Esporte Vivo, Corrida Manhã, Trilha/MTB, Sol forte, P&B…).
 - **Editar**: exposição, contraste, realces, sombras, saturação, temperatura, tint, fade e vinheta, com prévia ao vivo. Segure a imagem para ver o antes.
 - **Importar do Lightroom**: botão *Lightroom* no editor lê arquivos `.xmp` ou `.lrtemplate`. A conversão é aproximada (o motor de cor do Lightroom é outro), então confira na prévia e ajuste antes de salvar.
-- Toque longo numa foto abre o editor usando aquela foto como prévia.
+- Segurar uma foto abre um menu: *Usar no editor de preset* (usa a foto como prévia) ou *Excluir esta foto*.
 
 ## Ajustes
 
