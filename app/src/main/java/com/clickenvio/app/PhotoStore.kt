@@ -45,6 +45,12 @@ class PhotoStore(private val context: Context) {
         return f
     }
 
+    /** Exclui a foto do app (original e editada). O cartão da câmera não é tocado. */
+    fun deletePhoto(original: File) {
+        editedFor(original).delete()
+        original.delete()
+    }
+
     fun deleteAllPhotos() {
         originalsDir.listFiles()?.forEach { it.delete() }
         editedDir.listFiles()?.forEach { it.delete() }
@@ -63,6 +69,11 @@ class PhotoStore(private val context: Context) {
     var copyToGallery: Boolean
         get() = config.getBoolean("gallery", false)
         set(v) = config.edit().putBoolean("gallery", v).apply()
+
+    /** Quantas fotos formam um lote (seleção por lote e envio em lotes). */
+    var batchSize: Int
+        get() = config.getInt("batchSize", 50)
+        set(v) = config.edit().putInt("batchSize", v.coerceIn(1, 1000)).apply()
 
     var autoImport: Boolean
         get() = config.getBoolean("autoImport", true)
