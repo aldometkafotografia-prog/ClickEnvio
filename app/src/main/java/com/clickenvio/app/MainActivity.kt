@@ -47,6 +47,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnApply: Button
     private lateinit var btnUpload: Button
     private lateinit var btnSelectAll: Button
+    private lateinit var btnDelete: Button
 
     private var presetList: List<Preset> = emptyList()
     private var busy = false
@@ -80,10 +81,11 @@ class MainActivity : AppCompatActivity() {
         btnApply = findViewById(R.id.btnApply)
         btnUpload = findViewById(R.id.btnUpload)
         btnSelectAll = findViewById(R.id.btnSelectAll)
+        btnDelete = findViewById(R.id.btnDelete)
 
         adapter = PhotoAdapter(
             lifecycleScope,
-            onLongClick = { openPresetEditor(presetList.getOrNull(spinner.selectedItemPosition)?.name, it) },
+            onLongClick = { photoMenu(it) },
             onSelectionChanged = { n -> updateButtons(n) },
         )
         findViewById<RecyclerView>(R.id.recycler).apply {
@@ -94,6 +96,8 @@ class MainActivity : AppCompatActivity() {
         btnImport.setOnClickListener { importNew() }
         btnApply.setOnClickListener { applyPreset() }
         btnSelectAll.setOnClickListener { adapter.toggleAll() }
+        btnDelete.setOnClickListener { deleteSelected() }
+        findViewById<Button>(R.id.btnBatch).setOnClickListener { showBatchDialog() }
         btnUpload.setOnClickListener { openUpload() }
         findViewById<Button>(R.id.btnPresets).setOnClickListener {
             openPresetEditor(presetList.getOrNull(spinner.selectedItemPosition)?.name, adapter.selectedItems().firstOrNull())
@@ -230,6 +234,134 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ---------- Lotes ----------
+
+    private fun showBatchDialog() {
+        val items = adapter.all()
+        if (items.isEmpty()) {
+            status("Nenhuma foto no app ainda.")
+            return
+        }
+        val size = store.batchSize
+        val options = ArrayList<Pair<String, () -> Unit>>()
+
+        val pendentes = items.filter { it.edited == null }
+        if (pendentes.isNotEmpty()) {
+            val n = minOf(size, pendentes.size)
+            options += "Próximas $n sem preset (de ${pendentes.size})" to { adapter.setSelection(pendentes.take(size)) }
+        }
+        var start = 0
+        var lot = 1
+        while (start < items.size) {
+            val end = minOf(start + size, items.size)
+            val editadas = items.subList(start, end).count { it.edited != null }
+            val a = start
+            val label = "Lote $lot: fotos ${start + 1}–$end" + if (editadas > 0) "  ($editadas editadas)" else ""
+            options += label to { adapter.selectRange(a, end) }
+            start = end
+            lot++
+        }
+        options += "Escolher intervalo (de… até…)" to { askRange(items.size) }
+        options += "Tamanho do lote: $size fotos (alterar)" to { askBatchSize() }
+        if (adapter.selectedCount() > 0) options += "Limpar seleção" to { adapter.clearSelection() }
+
+        AlertDialog.Builder(this)
+            .setTitle("Selecionar lote")
+            .setItems(options.map { it.first }.toTypedArray()) { _, which -> options[which].second() }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun numberField(hint: String, value: String = "") = EditText(this).apply {
+        inputType = InputType.TYPE_CLASS_NUMBER
+        this.hint = hint
+        setText(value)
+    }
+
+    private fun dialogBox(vararg views: View): LinearLayout {
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+            views.forEach { addView(it) }
+        }
+    }
+
+    private fun askRange(total: Int) {
+        val from = numberField("De (nº da foto)", "1")
+        val to = numberField("Até (nº da foto)", total.toString())
+        AlertDialog.Builder(this)
+            .setTitle("Selecionar fotos por número")
+            .setMessage("Os números aparecem no canto de cada foto (1 a $total).")
+            .setView(dialogBox(from, to))
+            .setPositiveButton("Selecionar") { _, _ ->
+                val a = from.text.toString().toIntOrNull() ?: 1
+                val b = to.text.toString().toIntOrNull() ?: total
+                val lo = minOf(a, b).coerceIn(1, total)
+                val hi = maxOf(a, b).coerceIn(1, total)
+                adapter.selectRange(lo - 1, hi)
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun askBatchSize() {
+        val field = numberField("Fotos por lote", store.batchSize.toString())
+        AlertDialog.Builder(this)
+            .setTitle("Tamanho do lote")
+            .setMessage("Usado para selecionar por lote e para anexar as fotos na Foco Radical.")
+            .setView(dialogBox(field))
+            .setPositiveButton("Salvar") { _, _ ->
+                field.text.toString().toIntOrNull()?.let { store.batchSize = it }
+                showBatchDialog()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    // ---------- Excluir ----------
+
+    private fun photoMenu(item: PhotoItem) {
+        val number = adapter.all().indexOf(item) + 1
+        AlertDialog.Builder(this)
+            .setTitle("Foto $number · ${item.original.name}")
+            .setItems(arrayOf("Usar no editor de preset", "Excluir esta foto")) { _, which ->
+                when (which) {
+                    0 -> openPresetEditor(presetList.getOrNull(spinner.selectedItemPosition)?.name, item)
+                    1 -> confirmDelete(listOf(item))
+                }
+            }
+            .show()
+    }
+
+    private fun deleteSelected() {
+        val sel = adapter.selectedItems()
+        if (sel.isEmpty()) {
+            status("Selecione as fotos para excluir: toque nelas, use “Sel. todas” ou “Selecionar lote”. Para uma só, segure a foto.")
+            return
+        }
+        confirmDelete(sel)
+    }
+
+    private fun confirmDelete(list: List<PhotoItem>) {
+        val all = list.size == adapter.all().size && list.size > 1
+        val title = when {
+            list.size == 1 -> "Excluir esta foto?"
+            all -> "Excluir TODAS as ${list.size} fotos?"
+            else -> "Excluir ${list.size} fotos?"
+        }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage("Apaga do app a original e a editada. As fotos no cartão da câmera não são apagadas e não serão importadas de novo.")
+            .setPositiveButton("Excluir") { _, _ ->
+                list.forEach { store.deletePhoto(it.original) }
+                refreshPhotos()
+                status("${list.size} foto(s) excluída(s).")
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
     // ---------- Envio ----------
 
     private fun openUpload() {
@@ -332,6 +464,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateButtons(selectedCount: Int) {
         val n = adapter.all().size
         btnSelectAll.text = if (n > 0 && selectedCount == n) "Limpar sel." else "Sel. todas"
+        btnDelete.text = if (selectedCount > 0) "Excluir ($selectedCount)" else "Excluir"
         btnApply.text = if (selectedCount > 0) "Aplicar preset ($selectedCount)" else "Aplicar preset (todas)"
         val edited = (adapter.selectedItems().ifEmpty { adapter.all() }).count { it.edited != null }
         btnUpload.text = if (edited > 0) "Enviar $edited para Foco Radical" else "Enviar para Foco Radical"
@@ -340,7 +473,7 @@ class MainActivity : AppCompatActivity() {
     private fun setBusy(b: Boolean) {
         busy = b
         progress.visibility = if (b) View.VISIBLE else View.GONE
-        listOf(btnImport, btnApply, btnUpload, btnSelectAll).forEach { it.isEnabled = !b }
+        listOf(btnImport, btnApply, btnUpload, btnSelectAll, btnDelete, findViewById<Button>(R.id.btnBatch)).forEach { it.isEnabled = !b }
     }
 
     private fun status(s: String) {
