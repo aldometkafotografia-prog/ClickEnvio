@@ -4,32 +4,43 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <TextView
+        android:id="@+id/txtInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="6dp"
+        android:textSize="13sp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp">
 
-        <TextView
-            android:id="@+id/txtInfo"
+        <Button
+            android:id="@+id/btnHome"
+            style="@style/Botao"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/btnHome"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             android:text="Início" />
 
         <Button
-            android:id="@+id/btnDesktop"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
+            android:id="@+id/btnFit"
+            style="@style/Botao"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="6dp"
+            android:layout_weight="1"
+            android:text="Ajustar à tela" />
+
+        <Button
+            android:id="@+id/btnDesktop"
+            style="@style/Botao"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="Modo PC" />
     </LinearLayout>
 
