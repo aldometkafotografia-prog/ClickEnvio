@@ -33,7 +33,6 @@ class UploadActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_FILES = "files"
         const val HOME = "https://www.focoradical.com.br/"
-        private const val BATCH = 50
     }
 
     private lateinit var web: WebView
@@ -45,6 +44,7 @@ class UploadActivity : AppCompatActivity() {
     private var pendingCallback: ValueCallback<Array<Uri>>? = null
     private var mobileUa: String = ""
     private var desktopMode = false
+    private var batch = 50
 
     private val systemPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val data = res.data
@@ -66,6 +66,7 @@ class UploadActivity : AppCompatActivity() {
         setContentView(R.layout.activity_upload)
         title = "Foco Radical"
 
+        batch = PhotoStore(this).batchSize
         files = intent.getStringArrayListExtra(EXTRA_FILES).orEmpty().map(::File).filter { it.exists() }
 
         web = findViewById(R.id.web)
@@ -153,8 +154,8 @@ class UploadActivity : AppCompatActivity() {
 
         if (multiple) {
             if (remaining > 0) {
-                val end = minOf(nextIndex + BATCH, files.size)
-                if (remaining > BATCH) {
+                val end = minOf(nextIndex + batch, files.size)
+                if (remaining > batch) {
                     options += "Próximo lote: fotos ${nextIndex + 1}–$end de ${files.size}" to { sendRange(nextIndex, end) }
                 }
                 options += "Todas as $remaining restantes" to { sendRange(nextIndex, files.size) }
