@@ -28,10 +28,10 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|start"
         android:layout_margin="4dp"
-        android:background="@color/laranja"
+        android:background="@color/amarelo"
         android:paddingHorizontal="4dp"
         android:text="EDITADA"
-        android:textColor="#FFFFFF"
+        android:textColor="#111111"
         android:textSize="10sp"
         android:textStyle="bold" />
 
@@ -41,9 +41,9 @@
         android:layout_height="26dp"
         android:layout_gravity="top|end"
         android:layout_margin="4dp"
-        android:background="@color/laranja"
+        android:background="@color/amarelo"
         android:gravity="center"
         android:text="✓"
-        android:textColor="#FFFFFF"
+        android:textColor="#111111"
         android:textStyle="bold" />
 </FrameLayout>
