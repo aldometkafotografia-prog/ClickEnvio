@@ -48,18 +48,28 @@ class PresetEditorActivity : AppCompatActivity() {
         val step: Float,
         val get: (Preset) -> Float,
         val set: (Preset, Float) -> Preset,
+        val section: String? = null,
     )
 
     private val params = listOf(
-        Param("Exposição (EV)", -2f, 2f, 0.05f, { it.exposure }, { p, v -> p.copy(exposure = v) }),
+        Param("Exposição (EV)", -2f, 2f, 0.05f, { it.exposure }, { p, v -> p.copy(exposure = v) }, section = "Luz"),
         Param("Contraste", -100f, 100f, 1f, { it.contrast }, { p, v -> p.copy(contrast = v) }),
         Param("Realces", -100f, 100f, 1f, { it.highlights }, { p, v -> p.copy(highlights = v) }),
         Param("Sombras", -100f, 100f, 1f, { it.shadows }, { p, v -> p.copy(shadows = v) }),
+        Param("Textura", -100f, 100f, 1f, { it.texture }, { p, v -> p.copy(texture = v) }, section = "Presença"),
+        Param("Desembaçar", -100f, 100f, 1f, { it.dehaze }, { p, v -> p.copy(dehaze = v) }),
+        Param("Vibração", -100f, 100f, 1f, { it.vibrance }, { p, v -> p.copy(vibrance = v) }),
         Param("Saturação", -100f, 100f, 1f, { it.saturation }, { p, v -> p.copy(saturation = v) }),
-        Param("Temperatura", -100f, 100f, 1f, { it.temperature }, { p, v -> p.copy(temperature = v) }),
+        Param("Temperatura", -100f, 100f, 1f, { it.temperature }, { p, v -> p.copy(temperature = v) }, section = "Cor e acabamento"),
         Param("Matiz (tint)", -100f, 100f, 1f, { it.tint }, { p, v -> p.copy(tint = v) }),
         Param("Pretos lavados (fade)", 0f, 100f, 1f, { it.fade }, { p, v -> p.copy(fade = v) }),
         Param("Vinheta", 0f, 100f, 1f, { it.vignette }, { p, v -> p.copy(vignette = v) }),
+        Param("Vermelho primário · Matiz", -100f, 100f, 1f, { it.redHue }, { p, v -> p.copy(redHue = v) }, section = "Calibração"),
+        Param("Vermelho primário · Saturação", -100f, 100f, 1f, { it.redSat }, { p, v -> p.copy(redSat = v) }),
+        Param("Verde primário · Matiz", -100f, 100f, 1f, { it.greenHue }, { p, v -> p.copy(greenHue = v) }),
+        Param("Verde primário · Saturação", -100f, 100f, 1f, { it.greenSat }, { p, v -> p.copy(greenSat = v) }),
+        Param("Azul primário · Matiz", -100f, 100f, 1f, { it.blueHue }, { p, v -> p.copy(blueHue = v) }),
+        Param("Azul primário · Saturação", -100f, 100f, 1f, { it.blueSat }, { p, v -> p.copy(blueSat = v) }),
     )
 
     private lateinit var repo: PresetRepository
@@ -149,6 +159,15 @@ class PresetEditorActivity : AppCompatActivity() {
     private fun buildSliders() {
         slidersBox.removeAllViews()
         for (p in params) {
+            p.section?.let { title ->
+                slidersBox.addView(TextView(this).apply {
+                    text = title.uppercase()
+                    textSize = 12f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setTextColor(androidx.core.content.ContextCompat.getColor(this@PresetEditorActivity, R.color.amarelo_escuro))
+                    setPadding(0, 36, 0, 4)
+                })
+            }
             val label = TextView(this).apply {
                 text = "${p.label}: ${format(p, p.get(current))}"
                 setPadding(0, 18, 0, 0)
