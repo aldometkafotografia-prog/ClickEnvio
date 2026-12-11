@@ -1,4 +1,6 @@
 <resources>
-    <color name="laranja">#FF6A00</color>
+    <color name="amarelo">#FFC400</color>
+    <color name="amarelo_escuro">#C79A00</color>
+    <color name="laranja">#FFC400</color>
     <color name="icone_fundo">#111111</color>
 </resources>
