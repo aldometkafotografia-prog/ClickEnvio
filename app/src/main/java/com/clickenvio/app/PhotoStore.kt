@@ -75,6 +75,11 @@ class PhotoStore(private val context: Context) {
         get() = config.getInt("batchSize", 50)
         set(v) = config.edit().putInt("batchSize", v.coerceIn(1, 1000)).apply()
 
+    /** Abrir o site da Foco Radical na versão de computador. */
+    var desktopSite: Boolean
+        get() = config.getBoolean("desktopSite", false)
+        set(v) = config.edit().putBoolean("desktopSite", v).apply()
+
     var autoImport: Boolean
         get() = config.getBoolean("autoImport", true)
         set(v) = config.edit().putBoolean("autoImport", v).apply()
