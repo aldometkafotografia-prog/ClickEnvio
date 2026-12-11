@@ -27,7 +27,7 @@
 
         <Button
             android:id="@+id/btnSettings"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Botao"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
@@ -67,7 +67,7 @@
 
         <Button
             android:id="@+id/btnPresets"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Botao"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Editar" />
@@ -87,7 +87,7 @@
 
         <Button
             android:id="@+id/btnDelete"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Botao"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
@@ -101,7 +101,7 @@
 
         <Button
             android:id="@+id/btnSelectAll"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Botao"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -109,7 +109,7 @@
 
         <Button
             android:id="@+id/btnBatch"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Botao"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
