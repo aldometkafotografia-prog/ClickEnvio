@@ -26,7 +26,7 @@ App Android para fotógrafos de esporte: **baixa as fotos direto da câmera pelo
 ## Presets
 
 - Já vem com 6 presets prontos (Esporte Vivo, Corrida Manhã, Trilha/MTB, Sol forte, P&B…).
-- **Editar**: exposição, contraste, realces, sombras, saturação, temperatura, tint, fade e vinheta, com prévia ao vivo. Segure a imagem para ver o antes; toque para tela cheia.
+- **Editar**: exposição, contraste, realces, sombras, textura, desembaçar, vibração, saturação, temperatura, tint, fade, vinheta e **calibração** (matiz e saturação do vermelho, verde e azul primários), com prévia ao vivo. Segure a imagem para ver o antes; toque para tela cheia.
 - **Importar do Lightroom**: botão *Lightroom* no editor lê arquivos `.xmp` ou `.lrtemplate`. A conversão é aproximada (o motor de cor do Lightroom é outro), então confira na prévia e ajuste antes de salvar.
 - Segurar uma foto abre um menu: *Ver em tela cheia*, *Selecionar*, *Usar no editor de preset* ou *Excluir esta foto*.
 
