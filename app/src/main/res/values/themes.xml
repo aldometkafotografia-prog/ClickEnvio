@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.ClickEnvio" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">#FF6A00</item>
+        <item name="colorPrimaryVariant">#C24F00</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#222222</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+    </style>
+</resources>
