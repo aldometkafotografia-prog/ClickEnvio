@@ -19,6 +19,7 @@ data class PhotoItem(val original: File, val edited: File?)
 
 class PhotoAdapter(
     private val scope: CoroutineScope,
+    private val onOpen: (Int) -> Unit,
     private val onLongClick: (PhotoItem) -> Unit,
     private val onSelectionChanged: (Int) -> Unit,
 ) : RecyclerView.Adapter<PhotoAdapter.VH>() {
@@ -35,6 +36,7 @@ class PhotoAdapter(
         val num: TextView = v.findViewById(R.id.num)
         val badge: TextView = v.findViewById(R.id.badge)
         val check: TextView = v.findViewById(R.id.check)
+        val checkArea: View = v.findViewById(R.id.checkArea)
         var job: Job? = null
     }
 
@@ -66,6 +68,17 @@ class PhotoAdapter(
 
     fun clearSelection() = setSelection(emptyList())
 
+    fun isSelected(item: PhotoItem) = item.original.path in selected
+
+    /** Marca ou desmarca uma foto. */
+    fun toggle(item: PhotoItem) {
+        val p = item.original.path
+        if (!selected.remove(p)) selected.add(p)
+        val pos = items.indexOf(item)
+        if (pos >= 0) notifyItemChanged(pos)
+        onSelectionChanged(selected.size)
+    }
+
     fun toggleAll() {
         if (selected.size == items.size) selected.clear()
         else {
@@ -93,8 +106,9 @@ class PhotoAdapter(
         holder.num.text = (position + 1).toString()
         holder.badge.visibility = if (item.edited != null) View.VISIBLE else View.GONE
         val isSel = item.original.path in selected
-        holder.check.visibility = if (isSel) View.VISIBLE else View.GONE
-        holder.img.alpha = if (isSel) 0.75f else 1f
+        holder.check.setBackgroundResource(if (isSel) R.drawable.selecao_cheia else R.drawable.selecao_vazia)
+        holder.check.text = if (isSel) "✓" else ""
+        holder.img.alpha = if (isSel) 0.7f else 1f
 
         holder.job?.cancel()
         holder.img.tag = key
@@ -112,12 +126,12 @@ class PhotoAdapter(
             }
         }
 
+        // toque na foto: tela cheia · toque no círculo: seleciona
         holder.itemView.setOnClickListener {
-            val p = item.original.path
-            if (!selected.remove(p)) selected.add(p)
-            notifyItemChanged(holder.bindingAdapterPosition)
-            onSelectionChanged(selected.size)
+            val pos = holder.bindingAdapterPosition
+            if (pos != RecyclerView.NO_POSITION) onOpen(pos)
         }
+        holder.checkArea.setOnClickListener { toggle(item) }
         holder.itemView.setOnLongClickListener {
             onLongClick(item)
             true
